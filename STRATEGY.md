@@ -30,12 +30,16 @@ the slow EMA settles, and trades nothing.
 
 ## Entries and exits
 
-- **Entry.** When an asset is bullish, the bot is flat in it, and it is past
-  its re-entry cooldown, it buys **20% of total holdings**. Twenty percent is
-  deliberately small: with three assets the book is at most 60% invested, so
-  no single asset and no single whipsaw can sink the score, and the 0.3% fee
-  per trade stays a small cost. The bot only ever holds one position per
-  asset and never pyramids into a position it already holds.
+- **Entry.** When an asset has been bullish on **two consecutive closes**,
+  the bot is flat in it, and it is past its re-entry cooldown, it buys **20%
+  of total holdings**. The two-close confirmation is the point: a single
+  bullish close is usually a whipsaw, and each entry costs 0.3% in fees, so
+  the bot waits one extra 15-minute bar to be sure the trend is real before
+  paying to enter. Twenty percent is deliberately small: with three assets
+  the book is at most 60% invested, so no single asset and no single whipsaw
+  can sink the score, and the 0.3% fee per trade stays a small cost. The bot
+  only ever holds one position per asset and never pyramids into a position
+  it already holds.
 - **Exit.** When the trend flips bearish while the bot holds the asset, it
   sells the whole position (100%). Exits are immediate and total — a broken
   trend is not averaged down or waited out.
@@ -78,3 +82,10 @@ Graded locally with the kit CLI on the practice window (2026-12-01 to
 - **Worst drawdown:** 1.5672%
 - **Score (final × (1 − drawdown)):** 1.018008 BTC
 - **Trades:** 9 (ETH 1, SOL 3, RAY 5), 0 rejected, 0 errors
+
+Revision: after this first grade, entries were changed to require two
+consecutive bullish closes instead of one (see Entries above), because a
+single-bar cross is usually a whipsaw and each entry costs 0.3% in fees.
+Re-grading after the change gave the same score, 1.018008 BTC, with the same
+9 trades — the confirmation filtered no real entry in the practice window,
+and stands as protection against one-bar reversals in the final window.

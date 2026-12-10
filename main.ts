@@ -16,8 +16,10 @@
 //   * Per asset, a fast EMA (12 closes, ~3h) and a slow EMA (48 closes, ~12h)
 //     on the BTC-quoted close. Bullish while fast > slow x 1.002, bearish while
 //     fast < slow x 0.998, neutral in between.
-//   * Buy 20% of total holdings when bullish and flat; sell the whole position
-//     when the trend flips bearish.
+//   * Buy 20% of total holdings when bullish on two consecutive closes and
+//     flat; sell the whole position when the trend flips bearish. A single
+//     bullish close is not enough to enter: it is usually a whipsaw, and
+//     each entry costs 0.3% in fees.
 //   * A portfolio drawdown guard: if total holdings fall 3% below their peak,
 //     sell every position, wait out a 4-hour re-entry cooldown per asset, and
 //     re-baseline the peak once fully flat.
@@ -237,10 +239,14 @@ function decide(line: string): string {
   const holding =
     st.position > 0n || hasPending("buy", asset);
 
-  // Entry: a bullish trend, flat in this asset, and past its cooldown.
+  // Entry: a bullish trend confirmed on two consecutive closes, flat in this
+  // asset, and past its cooldown. The streak counter already tracks
+  // consecutive bullish closes; requiring 2 of them keeps the bot out of
+  // one-bar crosses that reverse immediately, which are the whipsaws that
+  // cost 0.3% a trade and give nothing back.
   if (
     isBullish &&
-    st.bullStreak >= 1 &&
+    st.bullStreak >= 2 &&
     !holding &&
     step >= st.coolUntilStep &&
     !hasPending("buy", asset)
